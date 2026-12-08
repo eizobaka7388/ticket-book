@@ -50,7 +50,7 @@ button{cursor:pointer}
    A turning page sits above the back rings, so it hides the wire beyond its hole; the front copy draws the wire on the other side of the hole, in front of the page */
 .rings.rf{z-index:4000;clip-path:inset(0 100% 0 0)}
 .rings.rf .ring::after{display:none}
-.page.flip,.page.drag{z-index:3000!important}
+.page.flip,.page.drag{z-index:var(--fz,3000)!important}
 .ring{height:4.2cqh;position:relative}
 /* punched holes in every page, lined up under the rings: the page turns around the wire that runs through them */
 .holes{position:absolute;left:-1.5cqh;top:7%;bottom:7%;width:11cqh;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;z-index:1}
@@ -594,9 +594,12 @@ function layout(){
 }
 /* while a page turns, cut the front rings where that page's hole is: x = pivot + (hole - pivot)·cosθ */
 const CX=3.2,HX=7.9;let flipT,raf=0;
-function flipping(els){if(!els.length)return;els.forEach(e=>e.classList.add('flip'));clearTimeout(flipT);flipT=setTimeout(()=>$('pages').querySelectorAll('.flip').forEach(e=>e.classList.remove('flip')),950);tick()}
+let fz=3000,topEl=null;
+/* the page that started turning last lies on top of any page still turning, and the front rings follow it */
+function lift(e){e.style.setProperty('--fz',++fz);topEl=e}
+function flipping(els){if(!els.length)return;els.forEach(e=>{e.classList.add('flip');lift(e)});clearTimeout(flipT);flipT=setTimeout(()=>{$('pages').querySelectorAll('.flip').forEach(e=>{e.classList.remove('flip');e.style.removeProperty('--fz')});fz=3000;topEl=null},950);tick()}
 function tick(){if(raf)return;const rf=$('ringsF');
-  const f=()=>{const el=$('pages').querySelector('.drag')||$('pages').querySelector('.flip');
+  const f=()=>{const el=$('pages').querySelector('.drag')||(topEl&&topEl.isConnected&&topEl.classList.contains('flip')?topEl:$('pages').querySelector('.flip'));
     if(!el){rf.style.clipPath='';raf=0;return}
     const c=new DOMMatrix(getComputedStyle(el).transform).m11,q=$('book').clientHeight/100,x=((CX+(HX-CX)*c)+1.5)*q;
     rf.style.clipPath=c>=0?'inset(0 calc(100% - '+x.toFixed(1)+'px) 0 0)':'inset(0 0 0 '+x.toFixed(1)+'px)';
@@ -626,7 +629,7 @@ pg.addEventListener('pointermove',e=>{
     drag.dir=dx<0?1:-1;const ps=pg.children;
     drag.el=drag.dir>0?(idx<total()-1?ps[idx]:null):(idx>0?ps[idx-1]:null);
     if(!drag.el){drag=null;return}
-    drag.el.classList.add('drag');drag.el.style.opacity=1;tick();try{pg.setPointerCapture(drag.id)}catch(err){}
+    drag.el.classList.add('drag');lift(drag.el);drag.el.style.opacity=1;tick();try{pg.setPointerCapture(drag.id)}catch(err){}
   }
   const w=pg.clientWidth;
   const deg=drag.dir>0?Math.max(-178,Math.min(0,dx/w*200)):Math.min(0,Math.max(-178,-178+dx/w*200));
