@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>チケット帳</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="チケット帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4efe6">
 <meta name="claude:search" content="スマホを横向きにして使う、リング綴じのチケットブック風デモアプリ。肩たたき券や手料理リクエスト券を手書き風のページで作って相手に渡し、相手がUSEタブを押して使うと、その場でミシン目にそって半券がペリペリ切り取られ、使用済みの判子が押される。紙は白い画用紙のような細かい凹凸のある質感、枠はすっきりした細い線で、イラストは色えんぴつ塗り。チケットはスマホの画面いっぱいに広がり、あげる人だけがメニューを開ける。チケットの文字は鉛筆で書いたようにふちがガタガタし、太さと濃さがまばら。ページはリングのワイヤーを軸に、パンチ穴を通したままめくれ、指でドラッグしてもめくれる。お手伝い券、クーポンブック、ギフトチケット。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Yomogi&family=Gaegu:wght@400;700&family=Jost:wght@500&family=Shippori+Mincho:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Noto+Sans+JP:wght@400;700&display=swap">
@@ -174,7 +182,7 @@ button{cursor:pointer}
 .use{position:absolute;right:-1px;top:50%;transform:translateY(-50%);width:15cqh;height:40cqh;border:0;border-radius:20cqh 0 0 20cqh;background:var(--c);color:#fff;font:700 max(14px,6.4cqh) Gaegu,Yomogi,sans-serif;letter-spacing:.25em;writing-mode:vertical-rl;padding:0 0 0 1cqh;box-shadow:inset 1.2cqh 0 0 rgba(255,255,255,.35)}
 .use:disabled{cursor:default}
 .use.wait{background:#e7b93b;letter-spacing:.1em}
-.card.done>*:not(.stamp):not(.ripw):not(.peri):not(.rm):not(.tell){opacity:.55}
+.card.done>*:not(.stamp):not(.ripw):not(.peri):not(.rm){opacity:.55}
 /* finished tickets can be thrown away from their own page, by either person */
 .rm{position:absolute;right:25cqh;bottom:2.4cqh;z-index:3;font:400 max(12px,4.2cqh)/1 Yomogi,cursive;color:#4a4545;background:rgba(255,254,250,.75);border:1.5px solid #5d5858;border-radius:14px 10px 16px 9px/10px 15px 9px 14px;padding:1.2cqh 3cqh;min-height:32px}
 .rm:hover{background:#fff}
@@ -256,7 +264,11 @@ button{cursor:pointer}
 .sendbox h2{font:400 20px/1.3 Yomogi,cursive;margin:0}
 .sendbox p{margin:0 0 4px;color:var(--mut);font-size:14px}
 .sendbox .btn{width:100%;min-height:46px;display:grid;place-items:center;text-decoration:none}
-.btn.line{background:#06c755;color:#fff;font-size:17px}
+[hidden]{display:none!important}
+.rcv{display:flex;gap:6px}.rcv input{flex:1;min-width:0;min-height:42px;padding:0 10px;font:inherit;font-size:14px;background:transparent;color:inherit;border:1.5px solid var(--pencil);border-radius:12px 6px 10px 5px/6px 10px 5px 12px}.rcv .btn{min-height:42px;padding:0 14px;white-space:nowrap}
+.side .lbl{font-size:12px;color:var(--mut);margin:2px 0 -4px}
+.how{text-align:left;font-size:14px;line-height:1.6;margin:0;padding-left:1.3em}.how li{margin:2px 0}.how b{font-weight:700}
+.sendbox .note{font-size:12px}
 .sendbox{max-height:calc(100svh - 20px);overflow:auto}
 .pklist{display:flex;flex-direction:column;gap:6px;text-align:left;max-height:46svh;overflow:auto;padding:2px}
 .pklist label{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
@@ -266,8 +278,7 @@ button{cursor:pointer}
 .pklist span{flex:1;min-width:0;line-height:1.3}
 .pklist small{display:block;color:var(--mut);font-size:12px}
 .make.sub{background:transparent;color:inherit;border:1.5px solid var(--pencil)}
-.snd,.tell{position:absolute;right:25cqh;bottom:2.4cqh;z-index:3;font:400 max(12px,4.2cqh)/1 Yomogi,cursive;color:#fff;background:#06c755;border:0;border-radius:14px 10px 16px 9px/10px 15px 9px 14px;padding:1.2cqh 3cqh;min-height:32px}
-.tell{right:44cqh}
+.snd{position:absolute;right:25cqh;bottom:2.4cqh;z-index:3;font:400 max(12px,4.2cqh)/1 Yomogi,cursive;color:#fff;background:#6d7fa6;border:0;border-radius:14px 10px 16px 9px/10px 15px 9px 14px;padding:1.2cqh 3cqh;min-height:32px}
 .sheet{background:var(--panel);border-radius:18px;width:min(100%,900px);max-height:100%;overflow:auto;padding:14px;display:grid;gap:14px}
 #sh-t{font:400 19px/1.3 Yomogi,cursive;margin:0}
 .pvwrap{margin-top:10px;overflow:hidden}
@@ -354,7 +365,7 @@ button{cursor:pointer}
   <div class="scrim" id="scrim"></div>
   <aside class="side" id="side" aria-label="メニュー">
     <div class="brand"><h1>チケット帳</h1><button class="btn ghost" id="close" aria-label="メニューを閉じる" style="min-height:38px;padding:4px 12px">とじる</button></div>
-    <div class="seg" role="group" aria-label="画面">
+    <div class="seg" id="roles" role="group" aria-label="画面">
       <button data-role="giver">あげた<small>送ったチケット</small><span class="badge" id="b-giver" hidden></span></button>
       <button data-role="receiver">もらった<small>届いたチケット</small><span class="badge" id="b-receiver" hidden></span></button>
     </div>
@@ -364,8 +375,11 @@ button{cursor:pointer}
     <div class="pager"><button id="prev" aria-label="前のページ">‹</button><span id="pno">1 / 1</span><button id="next" aria-label="次のページ">›</button></div>
     <div class="chips" id="chips"></div>
     <button class="make" id="make">＋ チケットを作る</button>
-    <button class="make sub" id="bulk" hidden>まとめて送る</button>
-    <div class="foot"><span>チケットはこのスマホのブラウザにだけ保存されます。</span><button id="del" hidden>このチケットを削除</button><button id="sweep" hidden>使用済み・期限切れをまとめて削除</button><button id="reset">サンプルに戻す</button></div>
+    <button class="make sub" id="bulk" hidden>まとめて渡す</button>
+    <p class="lbl">チケットを受け取る（もらったリンクを貼りつけ）</p>
+    <form class="rcv" id="rcv"><input id="rcv-in" placeholder="リンクを貼りつけ" autocomplete="off" aria-label="もらったリンク"><button class="btn">受け取る</button></form>
+    <button class="make sub" id="howbtn" hidden>ホーム画面に追加するには</button>
+    <div class="foot"><span id="foot-t">チケットはこのスマホの中に保存されます。</span><button id="del" hidden>このチケットを削除</button><button id="sweep" hidden>使用済み・期限切れをまとめて削除</button><button id="reset">サンプルに戻す</button></div>
     </aside>
   <p class="hint">スマホを横にすると、チケットが画面いっぱいに広がります。</p>
 </div>
@@ -388,28 +402,38 @@ button{cursor:pointer}
       <label>ページの色</label><div class="pick" id="colors"></div>
       <label>イラスト</label><div class="pick" id="icons"></div>
       <p class="err" id="err"></p>
-      <div class="acts"><button type="button" class="btn ghost" id="cancel">やめる</button><button type="submit" class="btn">作ってLINEで送る</button></div>
+      <div class="acts"><button type="button" class="btn ghost" id="cancel">やめる</button><button type="submit" class="btn">作って渡す</button></div>
     </div>
   </form>
 </div>
 <div class="ov" id="sendov" role="dialog" aria-modal="true" aria-labelledby="sd-t">
   <div class="sendbox">
-    <h2 id="sd-t">チケットを送る</h2>
+    <h2 id="sd-t">チケットを渡す</h2>
     <p id="sd-p"></p>
-    <a class="btn line" id="sd-line" target="_blank" rel="noopener">LINEで送る</a>
-    <button type="button" class="btn ghost" id="sd-more">ほかのチケットも一緒に送る</button>
-    <button type="button" class="btn ghost" id="sd-share">ほかのアプリで送る</button>
+    <button type="button" class="btn" id="sd-share">共有して渡す</button>
     <button type="button" class="btn ghost" id="sd-copy">リンクをコピー</button>
+    <button type="button" class="btn ghost" id="sd-more">ほかのチケットも一緒に渡す</button>
+    <p class="note">相手がリンクを開くと、チケットを使うだけの画面になります。ホーム画面に追加すれば、相手のスマホにずっと残ります。</p>
     <button type="button" class="btn ghost" id="sd-close">とじる</button>
   </div>
 </div>
 <div class="ov" id="pickov" role="dialog" aria-modal="true" aria-labelledby="pk-t">
   <div class="sendbox">
-    <h2 id="pk-t">まとめて送る</h2>
-    <p>一緒に送るチケットを選んでください（10枚まで）</p>
+    <h2 id="pk-t">まとめて渡す</h2>
+    <p>一緒に渡すチケットを選んでください（10枚まで）</p>
     <div class="pklist" id="pk-list"></div>
-    <button type="button" class="btn" id="pk-go" disabled>選んだチケットを送る</button>
+    <button type="button" class="btn" id="pk-go" disabled>選んだチケットを渡す</button>
     <button type="button" class="btn ghost" id="pk-close">やめる</button>
+  </div>
+</div>
+<div class="ov" id="howov" role="dialog" aria-modal="true" aria-labelledby="hw-t">
+  <div class="sendbox">
+    <h2 id="hw-t">ホーム画面に置いておこう</h2>
+    <p>アプリのように置いておくと、チケットがこのスマホにずっと残ります。</p>
+    <ol class="how" id="hw-ios"><li><b>Safari</b>で開く（LINEなどの中で開いたときは「Safariで開く」）</li><li>下の共有ボタン <b>□↑</b> をタップ</li><li><b>「ホーム画面に追加」</b>を選ぶ</li><li>ホーム画面の<b>チケット帳</b>から開く</li></ol>
+    <ol class="how" id="hw-and"><li><b>Chrome</b>で開く（LINEなどの中で開いたときは「ブラウザで開く」）</li><li>右上の <b>⋮</b> をタップ</li><li><b>「ホーム画面に追加」</b>または<b>「アプリをインストール」</b>を選ぶ</li><li>ホーム画面の<b>チケット帳</b>から開く</li></ol>
+    <button type="button" class="btn" id="hw-inst" hidden>ホーム画面に追加する</button>
+    <button type="button" class="btn ghost" id="hw-close">あとで</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden>元に戻す</button></div>
@@ -417,7 +441,7 @@ button{cursor:pointer}
 <script>
 {
 const KEY='ticket-book-v2';
-/* the address the app is served from; links in LINE messages point here. Empty = this page's own address */
+/* the address the app is served from; handed-over links point here. Empty = this page's own address */
 const APP_URL='';
 const COLORS=['#e8a395','#8fb8d8','#e3bf63','#9dc59b','#b9a3d8'];
 /* 'rainbow' and 'gold' mark special tickets: [page class, plain colour used where one is needed, label] */
@@ -526,7 +550,7 @@ function pageHTML(t,o={}){
    +'<h2 class="tt'+(len>7?' xs':len>5?' sm':'')+'"><span>'+tt+'</span></h2>'
    +(t.note?'<p class="nt">※ '+esc(t.note)+'</p>':'<p class="nt"></p>')
    +'<div class="mt"><span>'+who+'</span><span>期限 <b>'+esc(jp(t.expires))+'</b></span>'+left+'</div>'
-   +rip+extra+(!o.preview&&r==='giver'&&s==='active'?'<button class="snd" data-a="send" data-id="'+t.id+'">LINEで送る</button>':'')+(!o.preview&&r==='receiver'&&s==='used'?'<button class="tell" data-a="tell" data-id="'+t.id+'">使ったよと知らせる</button>':'')+(done&&!o.preview?'<button class="rm" data-a="rm" data-id="'+t.id+'" aria-label="このチケットを捨てる">捨てる</button>':'')+'</div>'+stub+(GLD(t.color)?GSPS:'')+'</div><div class="back"></div></section>';
+   +rip+extra+(!o.preview&&r==='giver'&&s==='active'?'<button class="snd" data-a="send" data-id="'+t.id+'">渡す</button>':'')+(done&&!o.preview?'<button class="rm" data-a="rm" data-id="'+t.id+'" aria-label="このチケットを捨てる">捨てる</button>':'')+'</div>'+stub+(GLD(t.color)?GSPS:'')+'</div><div class="back"></div></section>';
 }
 function coverHTML(){
   return '<section class="page cover"><div class="face"><div class="holes">'+HOLES+'</div><div class="card"><div class="gold"><div class="big">TICKET</div><div class="sub">GIFT BOOK</div><i class="sp" style="left:3%;top:2%;animation-delay:0s;width:8.7cqh;height:8.7cqh;margin:-4.35cqh"></i><i class="sp" style="left:96%;top:14%;animation-delay:0.7s;width:6.96cqh;height:6.96cqh;margin:-3.48cqh"></i><i class="sp" style="left:58%;top:-8%;animation-delay:1.4s;width:5.22cqh;height:5.22cqh;margin:-2.61cqh"></i><i class="sp" style="left:31%;top:58%;animation-delay:2s;width:6.1cqh;height:6.1cqh;margin:-3.05cqh"></i><i class="sp" style="left:101%;top:70%;animation-delay:0.4s;width:9.57cqh;height:9.57cqh;margin:-4.78cqh"></i><i class="sp" style="left:12%;top:93%;animation-delay:1.1s;width:6.1cqh;height:6.1cqh;margin:-3.05cqh"></i><i class="sp" style="left:78%;top:46%;animation-delay:1.8s;width:4.78cqh;height:4.78cqh;margin:-2.39cqh"></i></div></div></div><div class="back"></div></section>';
@@ -538,7 +562,7 @@ function build(){
   /* in the order they were given: the first one is at the front */
   list.sort((a,b)=>a.id-b.id);
   let html=coverHTML()+list.map(t=>pageHTML(t)).join('');
-  if(!list.length)html+='<section class="page empty"><div class="face"><div class="holes">'+HOLES+'</div><div class="card">'+(state.filter==='live'?(r==='giver'?'まだチケットがありません。<br>メニューの「＋ チケットを作る」からどうぞ。':'まだチケットが届いていません。<br>LINEで届いたリンクを開くと、ここに入ります。'):'使用済み・期限切れのチケットはまだありません。')+'</div></div><div class="back"></div></section>';
+  if(!list.length)html+='<section class="page empty"><div class="face"><div class="holes">'+HOLES+'</div><div class="card">'+(state.filter==='live'?(r==='giver'?'まだチケットがありません。<br>メニューの「＋ チケットを作る」からどうぞ。':'まだチケットが届いていません。<br>もらったリンクを開くか、メニューの「チケットを受け取る」に貼りつけてください。'):'使用済み・期限切れのチケットはまだありません。')+'</div></div><div class="back"></div></section>';
   $('pages').innerHTML=html;
   for(const b of document.querySelectorAll('[data-role]'))b.setAttribute('aria-pressed',b.dataset.role===r);
   for(const b of document.querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',b.dataset.f===state.filter);
@@ -546,7 +570,10 @@ function build(){
   $('b-giver').hidden=!fresh1;$('b-giver').textContent=fresh1;$('b-giver').title='今日使われたチケット';
   const usable=state.tickets.filter(t=>t.dir==='recv'&&eff(t)==='active').length;
   $('b-receiver').hidden=!usable;$('b-receiver').textContent=usable;
-  $('make').hidden=false;$('bulk').hidden=state.tickets.filter(x=>x.dir==='sent'&&live(x)).length<2;
+  /* the partner's copy only shows the tickets they were given: no making, no handing over */
+  const lk=!!state.lock;$('roles').hidden=lk;$('make').hidden=lk;$('reset').hidden=lk;
+  $('bulk').hidden=lk||state.tickets.filter(x=>x.dir==='sent'&&live(x)).length<2;
+  $('howbtn').hidden=!lk||standalone();
   $('menu').hidden=false;$('demo').hidden=true;
   $('b-menu').hidden=!fresh1;$('b-menu').textContent=fresh1;
   $('chips').innerHTML=list.map((t,i)=>'<button data-go="'+(i+1)+'" style="--c:'+esc(cval(t.color))+'" class="'+(live(t)?'':'off')+scls(t.color)+'"><i></i><span>'+esc(t.title.replace(/[ 　]+/g,''))+'</span></button>').join('');
@@ -612,7 +639,7 @@ function endDrag(){
 }
 pg.addEventListener('pointerup',endDrag);pg.addEventListener('pointercancel',endDrag);
 $('prev').onclick=()=>go(idx-1);$('next').onclick=()=>go(idx+1);
-document.addEventListener('keydown',e=>{if($('pickov').classList.contains('on')){if(e.key==='Escape')$('pickov').classList.remove('on');return}if($('sendov').classList.contains('on')){if(e.key==='Escape')closeSend();return}if($('ov').classList.contains('on')){if(e.key==='Escape')closeSheet();return}if(e.key==='Escape'&&$('side').classList.contains('open')){drawer(false);$('menu').focus();return}if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
+document.addEventListener('keydown',e=>{if($('howov').classList.contains('on')){if(e.key==='Escape')closeHow();return}if($('pickov').classList.contains('on')){if(e.key==='Escape')$('pickov').classList.remove('on');return}if($('sendov').classList.contains('on')){if(e.key==='Escape')closeSend();return}if($('ov').classList.contains('on')){if(e.key==='Escape')closeSheet();return}if(e.key==='Escape'&&$('side').classList.contains('open')){drawer(false);$('menu').focus();return}if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){drawer(false);go(+b.dataset.go)}});
 function drawer(on){$('side').classList.toggle('open',on);$('scrim').classList.toggle('on',on);$('menu').setAttribute('aria-expanded',on);if(on)setTimeout(()=>$('close').focus(),60)}
 $('menu').onclick=()=>drawer(true);$('close').onclick=()=>{drawer(false);$('menu').focus()};$('scrim').onclick=()=>drawer(false);
@@ -634,16 +661,15 @@ $('pages').addEventListener('click',e=>{
   if(a==='nope'){ask=null;build();return}
   if(!t)return;
   if(a==='send'){openSend(t);return}
-  if(a==='tell'){tell(t);return}
-  if(a==='rm'){const i=state.tickets.indexOf(t);state.tickets.splice(i,1);stick=null;save();build();toast('「'+t.title.replace(/[ 　]+/g,'')+'」を捨てました',()=>{state.tickets.splice(i,0,t);save();build()});return}
+  if(a==='rm'){const i=state.tickets.indexOf(t);state.tickets.splice(i,1);gone(t);stick=null;save();build();toast('「'+t.title.replace(/[ 　]+/g,'')+'」を捨てました',()=>{state.tickets.splice(i,0,t);save();build()});return}
   stick=t.id;
   if(a==='use'){ask=t.id;build();return}
   ask=null;
-  if(a==='confirm'){t.status='used';t.usedAt=today();fresh=t.id;try{navigator.vibrate&&navigator.vibrate([15,40,15,40,15,60,30])}catch(err){}toast('ペリッ！「'+t.title.replace(/[ 　]+/g,'')+'」を使いました',t.dir==='recv'?()=>tell(t):null,'LINEで知らせる')}
+  if(a==='confirm'){t.status='used';t.usedAt=today();fresh=t.id;try{navigator.vibrate&&navigator.vibrate([15,40,15,40,15,60,30])}catch(err){}toast('ペリッ！「'+t.title.replace(/[ 　]+/g,'')+'」を使いました')}
   save();build();
 });
-$('del').onclick=()=>{const t=list[idx-1];if(!t)return;const i=state.tickets.indexOf(t);state.tickets.splice(i,1);save();build();toast('削除しました',()=>{state.tickets.splice(i,0,t);save();build()})};
-$('sweep').onclick=()=>{const old=state.tickets.slice(),keep=old.filter(x=>eff(x)==='active'),n=old.length-keep.length;if(!n)return;state.tickets=keep;stick=null;save();build();toast(n+'枚を削除しました',()=>{state.tickets=old;save();build()})};
+$('del').onclick=()=>{const t=list[idx-1];if(!t)return;const i=state.tickets.indexOf(t);state.tickets.splice(i,1);gone(t);save();build();toast('削除しました',()=>{state.tickets.splice(i,0,t);save();build()})};
+$('sweep').onclick=()=>{const old=state.tickets.slice(),keep=old.filter(x=>eff(x)==='active'),n=old.length-keep.length;if(!n)return;state.tickets=keep;old.filter(x=>!keep.includes(x)).forEach(gone);stick=null;save();build();toast(n+'枚を削除しました',()=>{state.tickets=old;save();build()})};
 $('reset').onclick=()=>{const old=JSON.parse(JSON.stringify(state));state=Object.assign(sample(),{tickets:sample().tickets.concat(old.tickets.filter(x=>x.dir==='recv'))});idx=0;stick=null;save();build();toast('サンプルに戻しました',()=>{state=old;save();build()})};
 
 /* create sheet */
@@ -687,31 +713,34 @@ $('form').addEventListener('submit',e=>{
   openSend(t);
 });
 
-/* tickets travel inside the link: #t=… carries a ticket to its receiver, #u=… tells the giver it was used */
+/* tickets travel inside the link: ?p=… is a package of tickets for the partner. It stays in the address,
+   so a phone that adds the page to its home screen keeps the package and the app reads it on every start */
 const enc=o=>{let b='';new TextEncoder().encode(JSON.stringify(o)).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const dec=s=>{const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))};
-const base=()=>APP_URL||location.href.split('#')[0];
-const lineURL=msg=>'https://line.me/R/share?text='+encodeURIComponent(msg);
+const base=()=>APP_URL||location.origin+location.pathname;
 const nice=t=>t.title.replace(/[ 　]+/g,'');
 const str=(x,n)=>typeof x==='string'?x.slice(0,n):'';
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
 const pack=t=>({g:t.gid,t:t.title,n:t.note,i:t.icon,c:t.color,e:t.expires,f:t.from||'',o:t.no||t.id,to:t.to||''});
+const pkgURL=ts=>base()+'?p='+enc(ts.map(pack));
 function sendMsg(ts){const t=ts[0],from=t.from?t.from+'から':'';
-  if(ts.length===1)return from+'チケットが届いたよ！\n「'+nice(t)+'」\n'+base()+'#t='+enc(pack(t));
-  return from+'チケットが'+ts.length+'枚届いたよ！\n'+ts.map(x=>'・「'+nice(x)+'」').join('\n')+'\n'+base()+'#m='+enc(ts.map(pack))}
+  return from+(ts.length===1?'チケットが届いたよ！\n「'+nice(t)+'」':'チケットが'+ts.length+'枚届いたよ！\n'+ts.map(x=>'・「'+nice(x)+'」').join('\n'))+'\n'+pkgURL(ts)}
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+/* a ticket the partner threw away must not come back when the package link is opened again */
+function gone(t){if(t.dir==='recv'){state.gone=(state.gone||[]).filter(g=>g!==t.gid).concat(t.gid).slice(-300)}}
 let sendT=[];
 function openSend(t){sendT=Array.isArray(t)?t:[t];const f=sendT[0],tos=[...new Set(sendT.map(x=>x.to).filter(Boolean))];
-  $('sd-p').textContent=(tos.length===1?tos[0]+'さんに':'')+(sendT.length===1?'「'+nice(f)+'」':sendT.length+'枚のチケット')+'を送ります';
-  $('sd-line').href=lineURL(sendMsg(sendT));$('sd-more').hidden=state.tickets.filter(x=>x.dir==='sent'&&live(x)).length<2;$('sd-share').hidden=!navigator.share;$('sendov').classList.add('on');setTimeout(()=>$('sd-line').focus(),50)}
+  $('sd-p').textContent=(tos.length===1?tos[0]+'さんに':'')+(sendT.length===1?'「'+nice(f)+'」':sendT.length+'枚のチケット')+'を渡します';
+  $('sd-more').hidden=state.tickets.filter(x=>x.dir==='sent'&&live(x)).length<2;$('sd-share').hidden=!navigator.share;$('sendov').classList.add('on');setTimeout(()=>$(navigator.share?'sd-share':'sd-copy').focus(),50)}
 function closeSend(){$('sendov').classList.remove('on')}
-$('sd-close').onclick=closeSend;$('sd-line').addEventListener('click',()=>setTimeout(closeSend,300));
+$('sd-close').onclick=closeSend;
 $('sendov').addEventListener('click',e=>{if(e.target===$('sendov'))closeSend()});
-/* picker: choose several of my live tickets to send in one link */
+/* picker: choose several of my live tickets to hand over in one package */
 function openPick(pre){const ts=state.tickets.filter(x=>x.dir==='sent'&&live(x)).sort((a,b)=>a.id-b.id),on=new Set((pre||[]).map(x=>x.id));
-  $('pk-list').innerHTML=ts.map(t=>'<label style="--c:'+esc(cval(t.color))+'"><input type="checkbox" value="'+t.id+'"'+(on.has(t.id)?' checked':'')+'><i></i><span>'+esc(nice(t))+'<small>'+(t.to?esc(t.to)+'さんへ・':'')+'期限 '+esc(jp(t.expires))+'</small></span></label>').join('')||'<p>送れるチケットがありません</p>';
+  $('pk-list').innerHTML=ts.map(t=>'<label style="--c:'+esc(cval(t.color))+'"><input type="checkbox" value="'+t.id+'"'+(on.has(t.id)?' checked':'')+'><i></i><span>'+esc(nice(t))+'<small>'+(t.to?esc(t.to)+'さんへ・':'')+'期限 '+esc(jp(t.expires))+'</small></span></label>').join('')||'<p>渡せるチケットがありません</p>';
   pickCount();closeSend();$('pickov').classList.add('on')}
 function picked(){return [...$('pk-list').querySelectorAll('input:checked')].map(i=>find(i.value)).filter(Boolean).sort((a,b)=>a.id-b.id)}
-function pickCount(){const n=picked().length;$('pk-go').disabled=!n||n>10;$('pk-go').textContent=n>10?'10枚までにしてください':n?n+'枚を送る':'選んだチケットを送る'}
+function pickCount(){const n=picked().length;$('pk-go').disabled=!n||n>10;$('pk-go').textContent=n>10?'10枚までにしてください':n?n+'枚を渡す':'選んだチケットを渡す'}
 $('pk-list').addEventListener('change',pickCount);
 $('pk-go').onclick=()=>{const ts=picked();if(!ts.length||ts.length>10)return;$('pickov').classList.remove('on');openSend(ts)};
 $('pk-close').onclick=()=>$('pickov').classList.remove('on');
@@ -719,37 +748,51 @@ $('pickov').addEventListener('click',e=>{if(e.target===$('pickov'))$('pickov').c
 $('sd-more').onclick=()=>openPick(sendT);
 $('bulk').onclick=()=>{drawer(false);openPick([])};
 $('sd-share').onclick=()=>{if(sendT.length&&navigator.share)navigator.share({text:sendMsg(sendT)}).then(closeSend).catch(()=>{})};
-$('sd-copy').onclick=()=>{if(!sendT.length)return;const m=sendMsg(sendT);(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast('コピーしました。LINEなどに貼りつけて送ってください'),()=>toast('コピーできませんでした'))};
-function tell(t){window.open(lineURL('「'+nice(t)+'」を使いました！ありがとう！\n'+base()+'#u='+enc({g:t.gid,d:t.usedAt||today()})),'_blank','noopener')}
+$('sd-copy').onclick=()=>{if(!sendT.length)return;const m=sendMsg(sendT);(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast('コピーしました。メッセージに貼りつけて渡してください'),()=>toast('コピーできませんでした'))};
 /* add one received ticket from link data; returns [ticket, isNew] or null */
 function addRecv(o){
   const g=str(o&&o.g,20),title=str(o&&o.t,20);if(!g||!title)return null;
-  const had=state.tickets.find(x=>x.dir==='recv'&&x.gid===g);if(had)return [had,false];
+  if((state.gone||[]).includes(g))return null;
+  const had=state.tickets.find(x=>x.gid===g);if(had)return [had,false];
   const c=COLORS.includes(o.c)||Object.hasOwn(SPC,o.c)?o.c:COLORS[0];
   const t={id:state.seq++,dir:'recv',gid:g,no:Math.max(1,Math.min(9999,parseInt(o.o)||1)),title,note:str(o.n,40),icon:Object.hasOwn(ICONS,o.i)?o.i:'star',color:c,from:str(o.f,10),to:str(o.to,10),created:today(),expires:DAY.test(o.e)?o.e:addDays(30),status:'active'};
   state.tickets.push(t);return [t,true]}
+/* read a package out of any text that holds one: a full link, a whole message, or the code alone */
+function readPkg(txt){
+  const m=String(txt||'').match(/[?&#]([pmt])=([\w-]+)/);if(!m)return null;
+  try{const o=dec(m[2]);return m[1]==='t'?[o]:Array.isArray(o)?o.slice(0,10):null}catch(e){return null}}
+function takePkg(arr,quiet){
+  if(!arr){toast('リンクを読み取れませんでした');return false}
+  const got=arr.map(addRecv).filter(Boolean);
+  if(!got.length){if(!quiet)toast('受け取れるチケットがありませんでした');return false}
+  const mine=got.some(x=>x[0].dir==='sent'),nw=got.filter(x=>x[1]).map(x=>x[0]);
+  if(mine&&!nw.length){if(!quiet)toast('これはこのスマホで作ったチケットです');return false}
+  /* a phone that has never made a ticket becomes the partner's copy: tickets to use, nothing else */
+  if(!state.tickets.some(x=>x.dir==='sent'))state.lock=true;
+  state.role='receiver';state.filter='live';ask=null;stick=(nw[0]||got[0][0]).id;save();
+  const f=got[0][0];
+  if(nw.length)toast((f.from?f.from+'さんから':'')+(nw.length===1?'「'+nice(nw[0])+'」':nw.length+'枚のチケット')+'が届きました！');
+  else if(!quiet)toast('このチケットはもう届いています');
+  return nw.length>0}
 function takeLink(){
-  const m=location.hash.match(/^#([tum])=([\w-]+)$/);if(!m)return;
-  history.replaceState(null,'',location.href.split('#')[0]);
-  let o;try{o=dec(m[2])}catch(e){setTimeout(()=>toast('リンクを読み取れませんでした'),300);return}
-  if(m[1]==='m'){
-    const got=(Array.isArray(o)?o.slice(0,10):[]).map(addRecv).filter(Boolean);if(!got.length)return;
-    const n=got.filter(x=>x[1]).length,f=got[0][0];
-    state.role='receiver';stick=f.id;ask=null;save();
-    setTimeout(()=>toast(n?(f.from?f.from+'さんから':'')+n+'枚のチケットが届きました！':'このチケットはもう届いています'),300);return;
-  }
-  const g=str(o&&o.g,20);if(!g)return;
-  if(m[1]==='t'){
-    const r=addRecv(o);if(!r)return;const t=r[0],msg=r[1]?(t.from?t.from+'さんから':'')+'「'+nice(t)+'」が届きました！':'「'+nice(t)+'」はもう届いています';
-    state.role='receiver';stick=t.id;ask=null;save();setTimeout(()=>toast(msg),300);
-  }else{
-    const t=state.tickets.find(x=>x.dir==='sent'&&x.gid===g);
-    if(!t){setTimeout(()=>toast('このチケットはこのスマホにありません'),300);return}
-    if(t.status!=='used'){t.status='used';t.usedAt=DAY.test(o.d)?o.d:today()}
-    state.role='giver';state.filter='done';stick=t.id;save();
-    setTimeout(()=>toast((t.to||'相手')+'さんが「'+nice(t)+'」を使いました！'),300);
-  }
-}
+  const q=new URLSearchParams(location.search).get('p'),h=location.hash.match(/^#([tm])=([\w-]+)$/);
+  if(h)history.replaceState(null,'',location.href.split('#')[0]);
+  const src=q?'?p='+q:h?h[0]:'';if(!src)return;
+  /* the home-screen app opens with the same package every time: say nothing unless something new arrived */
+  const nw=takePkg(readPkg(src),!!q&&standalone());
+  if(nw&&state.lock&&!standalone())setTimeout(()=>openHow(),1600)}
+$('rcv').addEventListener('submit',e=>{e.preventDefault();const v=$('rcv-in').value;if(!v.trim())return;if(takePkg(readPkg(v))){$('rcv-in').value='';drawer(false);idx=0}build()});
+/* home-screen guide */
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('hw-inst').hidden=false});
+function openHow(){const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('hw-ios').hidden=!ios;$('hw-and').hidden=ios;$('hw-inst').hidden=!instEv;drawer(false);$('howov').classList.add('on')}
+function closeHow(){$('howov').classList.remove('on')}
+$('howbtn').onclick=openHow;$('hw-close').onclick=closeHow;
+$('howov').addEventListener('click',e=>{if(e.target===$('howov'))closeHow()});
+$('hw-inst').onclick=()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;closeHow()})};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1')&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('hashchange',()=>{takeLink();build()});
 function start(d){state=load(d);takeLink();build()}
 window.claude?.hot?.snapshot?.(()=>state);
