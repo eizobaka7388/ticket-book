@@ -257,6 +257,15 @@ button{cursor:pointer}
 .sendbox p{margin:0 0 4px;color:var(--mut);font-size:14px}
 .sendbox .btn{width:100%;min-height:46px;display:grid;place-items:center;text-decoration:none}
 .btn.line{background:#06c755;color:#fff;font-size:17px}
+.sendbox{max-height:calc(100svh - 20px);overflow:auto}
+.pklist{display:flex;flex-direction:column;gap:6px;text-align:left;max-height:46svh;overflow:auto;padding:2px}
+.pklist label{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer}
+.pklist label:has(input:checked){border-color:var(--ink);background:color-mix(in srgb,var(--panel) 80%,#f3d98c)}
+.pklist input{width:20px;height:20px;flex:none;accent-color:#06c755}
+.pklist i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--c);border:1.2px solid #5d5858}
+.pklist span{flex:1;min-width:0;line-height:1.3}
+.pklist small{display:block;color:var(--mut);font-size:12px}
+.make.sub{background:transparent;color:inherit;border:1.5px solid var(--pencil)}
 .snd,.tell{position:absolute;right:25cqh;bottom:2.4cqh;z-index:3;font:400 max(12px,4.2cqh)/1 Yomogi,cursive;color:#fff;background:#06c755;border:0;border-radius:14px 10px 16px 9px/10px 15px 9px 14px;padding:1.2cqh 3cqh;min-height:32px}
 .tell{right:44cqh}
 .sheet{background:var(--panel);border-radius:18px;width:min(100%,900px);max-height:100%;overflow:auto;padding:14px;display:grid;gap:14px}
@@ -355,6 +364,7 @@ button{cursor:pointer}
     <div class="pager"><button id="prev" aria-label="前のページ">‹</button><span id="pno">1 / 1</span><button id="next" aria-label="次のページ">›</button></div>
     <div class="chips" id="chips"></div>
     <button class="make" id="make">＋ チケットを作る</button>
+    <button class="make sub" id="bulk" hidden>まとめて送る</button>
     <div class="foot"><span>チケットはこのスマホのブラウザにだけ保存されます。</span><button id="del" hidden>このチケットを削除</button><button id="sweep" hidden>使用済み・期限切れをまとめて削除</button><button id="reset">サンプルに戻す</button></div>
     </aside>
   <p class="hint">スマホを横にすると、チケットが画面いっぱいに広がります。</p>
@@ -387,9 +397,19 @@ button{cursor:pointer}
     <h2 id="sd-t">チケットを送る</h2>
     <p id="sd-p"></p>
     <a class="btn line" id="sd-line" target="_blank" rel="noopener">LINEで送る</a>
+    <button type="button" class="btn ghost" id="sd-more">ほかのチケットも一緒に送る</button>
     <button type="button" class="btn ghost" id="sd-share">ほかのアプリで送る</button>
     <button type="button" class="btn ghost" id="sd-copy">リンクをコピー</button>
     <button type="button" class="btn ghost" id="sd-close">とじる</button>
+  </div>
+</div>
+<div class="ov" id="pickov" role="dialog" aria-modal="true" aria-labelledby="pk-t">
+  <div class="sendbox">
+    <h2 id="pk-t">まとめて送る</h2>
+    <p>一緒に送るチケットを選んでください（10枚まで）</p>
+    <div class="pklist" id="pk-list"></div>
+    <button type="button" class="btn" id="pk-go" disabled>選んだチケットを送る</button>
+    <button type="button" class="btn ghost" id="pk-close">やめる</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden>元に戻す</button></div>
@@ -525,7 +545,7 @@ function build(){
   $('b-giver').hidden=!fresh1;$('b-giver').textContent=fresh1;$('b-giver').title='今日使われたチケット';
   const usable=state.tickets.filter(t=>t.dir==='recv'&&eff(t)==='active').length;
   $('b-receiver').hidden=!usable;$('b-receiver').textContent=usable;
-  $('make').hidden=false;
+  $('make').hidden=false;$('bulk').hidden=state.tickets.filter(x=>x.dir==='sent'&&live(x)).length<2;
   $('menu').hidden=false;$('demo').hidden=true;
   $('b-menu').hidden=!fresh1;$('b-menu').textContent=fresh1;
   $('chips').innerHTML=list.map((t,i)=>'<button data-go="'+(i+1)+'" style="--c:'+esc(cval(t.color))+'" class="'+(live(t)?'':'off')+scls(t.color)+'"><i></i><span>'+esc(t.title.replace(/[ 　]+/g,''))+'</span></button>').join('');
@@ -591,7 +611,7 @@ function endDrag(){
 }
 pg.addEventListener('pointerup',endDrag);pg.addEventListener('pointercancel',endDrag);
 $('prev').onclick=()=>go(idx-1);$('next').onclick=()=>go(idx+1);
-document.addEventListener('keydown',e=>{if($('sendov').classList.contains('on')){if(e.key==='Escape')closeSend();return}if($('ov').classList.contains('on')){if(e.key==='Escape')closeSheet();return}if(e.key==='Escape'&&$('side').classList.contains('open')){drawer(false);$('menu').focus();return}if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
+document.addEventListener('keydown',e=>{if($('pickov').classList.contains('on')){if(e.key==='Escape')$('pickov').classList.remove('on');return}if($('sendov').classList.contains('on')){if(e.key==='Escape')closeSend();return}if($('ov').classList.contains('on')){if(e.key==='Escape')closeSheet();return}if(e.key==='Escape'&&$('side').classList.contains('open')){drawer(false);$('menu').focus();return}if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){drawer(false);go(+b.dataset.go)}});
 function drawer(on){$('side').classList.toggle('open',on);$('scrim').classList.toggle('on',on);$('menu').setAttribute('aria-expanded',on);if(on)setTimeout(()=>$('close').focus(),60)}
 $('menu').onclick=()=>drawer(true);$('close').onclick=()=>{drawer(false);$('menu').focus()};$('scrim').onclick=()=>drawer(false);
@@ -674,27 +694,52 @@ const lineURL=msg=>'https://line.me/R/share?text='+encodeURIComponent(msg);
 const nice=t=>t.title.replace(/[ 　]+/g,'');
 const str=(x,n)=>typeof x==='string'?x.slice(0,n):'';
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
-function sendMsg(t){return (t.from?t.from+'から':'')+'チケットが届いたよ！\n「'+nice(t)+'」\n'+base()+'#t='+enc({g:t.gid,t:t.title,n:t.note,i:t.icon,c:t.color,e:t.expires,f:t.from||'',o:t.no||t.id,to:t.to||''})}
-let sendT=null;
-function openSend(t){sendT=t;$('sd-p').textContent=(t.to?t.to+'さんに':'')+'「'+nice(t)+'」を送ります';$('sd-line').href=lineURL(sendMsg(t));$('sd-share').hidden=!navigator.share;$('sendov').classList.add('on');setTimeout(()=>$('sd-line').focus(),50)}
+const pack=t=>({g:t.gid,t:t.title,n:t.note,i:t.icon,c:t.color,e:t.expires,f:t.from||'',o:t.no||t.id,to:t.to||''});
+function sendMsg(ts){const t=ts[0],from=t.from?t.from+'から':'';
+  if(ts.length===1)return from+'チケットが届いたよ！\n「'+nice(t)+'」\n'+base()+'#t='+enc(pack(t));
+  return from+'チケットが'+ts.length+'枚届いたよ！\n'+ts.map(x=>'・「'+nice(x)+'」').join('\n')+'\n'+base()+'#m='+enc(ts.map(pack))}
+let sendT=[];
+function openSend(t){sendT=Array.isArray(t)?t:[t];const f=sendT[0],tos=[...new Set(sendT.map(x=>x.to).filter(Boolean))];
+  $('sd-p').textContent=(tos.length===1?tos[0]+'さんに':'')+(sendT.length===1?'「'+nice(f)+'」':sendT.length+'枚のチケット')+'を送ります';
+  $('sd-line').href=lineURL(sendMsg(sendT));$('sd-more').hidden=state.tickets.filter(x=>x.dir==='sent'&&live(x)).length<2;$('sd-share').hidden=!navigator.share;$('sendov').classList.add('on');setTimeout(()=>$('sd-line').focus(),50)}
 function closeSend(){$('sendov').classList.remove('on')}
 $('sd-close').onclick=closeSend;$('sd-line').addEventListener('click',()=>setTimeout(closeSend,300));
 $('sendov').addEventListener('click',e=>{if(e.target===$('sendov'))closeSend()});
-$('sd-share').onclick=()=>{if(sendT&&navigator.share)navigator.share({text:sendMsg(sendT)}).then(closeSend).catch(()=>{})};
-$('sd-copy').onclick=()=>{if(!sendT)return;const m=sendMsg(sendT);(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast('コピーしました。LINEなどに貼りつけて送ってください'),()=>toast('コピーできませんでした'))};
+/* picker: choose several of my live tickets to send in one link */
+function openPick(pre){const ts=state.tickets.filter(x=>x.dir==='sent'&&live(x)).sort((a,b)=>b.id-a.id),on=new Set((pre||[]).map(x=>x.id));
+  $('pk-list').innerHTML=ts.map(t=>'<label style="--c:'+esc(cval(t.color))+'"><input type="checkbox" value="'+t.id+'"'+(on.has(t.id)?' checked':'')+'><i></i><span>'+esc(nice(t))+'<small>'+(t.to?esc(t.to)+'さんへ・':'')+'期限 '+esc(jp(t.expires))+'</small></span></label>').join('')||'<p>送れるチケットがありません</p>';
+  pickCount();closeSend();$('pickov').classList.add('on')}
+function picked(){return [...$('pk-list').querySelectorAll('input:checked')].map(i=>find(i.value)).filter(Boolean)}
+function pickCount(){const n=picked().length;$('pk-go').disabled=!n||n>10;$('pk-go').textContent=n>10?'10枚までにしてください':n?n+'枚を送る':'選んだチケットを送る'}
+$('pk-list').addEventListener('change',pickCount);
+$('pk-go').onclick=()=>{const ts=picked();if(!ts.length||ts.length>10)return;$('pickov').classList.remove('on');openSend(ts)};
+$('pk-close').onclick=()=>$('pickov').classList.remove('on');
+$('pickov').addEventListener('click',e=>{if(e.target===$('pickov'))$('pickov').classList.remove('on')});
+$('sd-more').onclick=()=>openPick(sendT);
+$('bulk').onclick=()=>{drawer(false);openPick([])};
+$('sd-share').onclick=()=>{if(sendT.length&&navigator.share)navigator.share({text:sendMsg(sendT)}).then(closeSend).catch(()=>{})};
+$('sd-copy').onclick=()=>{if(!sendT.length)return;const m=sendMsg(sendT);(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast('コピーしました。LINEなどに貼りつけて送ってください'),()=>toast('コピーできませんでした'))};
 function tell(t){window.open(lineURL('「'+nice(t)+'」を使いました！ありがとう！\n'+base()+'#u='+enc({g:t.gid,d:t.usedAt||today()})),'_blank','noopener')}
+/* add one received ticket from link data; returns [ticket, isNew] or null */
+function addRecv(o){
+  const g=str(o&&o.g,20),title=str(o&&o.t,20);if(!g||!title)return null;
+  const had=state.tickets.find(x=>x.dir==='recv'&&x.gid===g);if(had)return [had,false];
+  const c=COLORS.includes(o.c)||Object.hasOwn(SPC,o.c)?o.c:COLORS[0];
+  const t={id:state.seq++,dir:'recv',gid:g,no:Math.max(1,Math.min(9999,parseInt(o.o)||1)),title,note:str(o.n,40),icon:Object.hasOwn(ICONS,o.i)?o.i:'star',color:c,from:str(o.f,10),to:str(o.to,10),created:today(),expires:DAY.test(o.e)?o.e:addDays(30),status:'active'};
+  state.tickets.push(t);return [t,true]}
 function takeLink(){
-  const m=location.hash.match(/^#([tu])=([\w-]+)$/);if(!m)return;
+  const m=location.hash.match(/^#([tum])=([\w-]+)$/);if(!m)return;
   history.replaceState(null,'',location.href.split('#')[0]);
   let o;try{o=dec(m[2])}catch(e){setTimeout(()=>toast('リンクを読み取れませんでした'),300);return}
-  const g=str(o.g,20);if(!g)return;
+  if(m[1]==='m'){
+    const got=(Array.isArray(o)?o.slice(0,10):[]).map(addRecv).filter(Boolean);if(!got.length)return;
+    const n=got.filter(x=>x[1]).length,f=got[0][0];
+    state.role='receiver';stick=f.id;ask=null;save();
+    setTimeout(()=>toast(n?(f.from?f.from+'さんから':'')+n+'枚のチケットが届きました！':'このチケットはもう届いています'),300);return;
+  }
+  const g=str(o&&o.g,20);if(!g)return;
   if(m[1]==='t'){
-    let t=state.tickets.find(x=>x.dir==='recv'&&x.gid===g),msg;
-    if(!t){const title=str(o.t,20);if(!title)return;
-      const c=COLORS.includes(o.c)||Object.hasOwn(SPC,o.c)?o.c:COLORS[0];
-      t={id:state.seq++,dir:'recv',gid:g,no:Math.max(1,Math.min(9999,parseInt(o.o)||1)),title,note:str(o.n,40),icon:Object.hasOwn(ICONS,o.i)?o.i:'star',color:c,from:str(o.f,10),to:str(o.to,10),created:today(),expires:DAY.test(o.e)?o.e:addDays(30),status:'active'};
-      state.tickets.push(t);msg=(t.from?t.from+'さんから':'')+'「'+nice(t)+'」が届きました！'}
-    else msg='「'+nice(t)+'」はもう届いています';
+    const r=addRecv(o);if(!r)return;const t=r[0],msg=r[1]?(t.from?t.from+'さんから':'')+'「'+nice(t)+'」が届きました！':'「'+nice(t)+'」はもう届いています';
     state.role='receiver';stick=t.id;ask=null;save();setTimeout(()=>toast(msg),300);
   }else{
     const t=state.tickets.find(x=>x.dir==='sent'&&x.gid===g);
