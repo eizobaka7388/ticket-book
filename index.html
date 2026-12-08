@@ -525,7 +525,7 @@ for(const k in ICONS)ICONIMG[k]=uri('<svg xmlns="http://www.w3.org/2000/svg" vie
 document.querySelector('#pvbook .rings').innerHTML='<i class="ring"></i>'.repeat(9);
 
 function pageHTML(t,o={}){
-  const s=eff(t),r=state.role,done=s==='used'||s==='expired';
+  const s=eff(t),r=role(),done=s==='used'||s==='expired';
   const words=esc(t.title||'チケット名').split(/[ 　]+/);
   const len=Math.max(...words.map(w=>w.length));
   const tt=words.join('<br>');
@@ -557,7 +557,7 @@ function coverHTML(){
 }
 
 function build(){
-  const r=state.role;
+  const r=role();
   list=r==='receiver'?state.tickets.filter(t=>t.dir==='recv'):state.tickets.filter(t=>t.dir==='sent'&&(t.id===stick||(state.filter==='live'?live(t):!live(t))));
   /* in the order they were given: the first one is at the front */
   list.sort((a,b)=>a.id-b.id);
@@ -587,7 +587,7 @@ function sync(){
   $('pgno').textContent=idx===0?'':idx+' / '+(total()-1);
   $('prev').disabled=idx===0;$('next').disabled=idx>=total()-1;
   for(const c of $('chips').children)c.setAttribute('aria-current',+c.dataset.go===idx);
-  const t=list[idx-1];$('del').hidden=!(t&&state.role==='giver');$('sweep').hidden=!state.tickets.some(x=>eff(x)!=='active');
+  const t=list[idx-1];$('del').hidden=!(t&&role()==='giver');$('sweep').hidden=!state.tickets.some(x=>eff(x)!=='active');
 }
 function layout(){
   [...$('pages').children].forEach((p,i)=>{p.classList.toggle('turned',i<idx);p.style.zIndex=i<idx?1000+i:500-i;p.inert=i!==idx;p.setAttribute('aria-hidden',i!==idx)});
@@ -728,6 +728,7 @@ const pack=t=>({g:t.gid,t:t.title,n:t.note,i:t.icon,c:t.color,e:t.expires,f:t.fr
 const pkgURL=ts=>base()+'?p='+enc(ts.map(pack));
 function sendMsg(ts){const t=ts[0],from=t.from?t.from+'から':'';
   return from+(ts.length===1?'チケットが届いたよ！\n「'+nice(t)+'」':'チケットが'+ts.length+'枚届いたよ！\n'+ts.map(x=>'・「'+nice(x)+'」').join('\n'))+'\n'+pkgURL(ts)}
+const role=()=>state.lock?'receiver':state.role;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 /* a ticket the partner threw away must not come back when the package link is opened again */
 function gone(t){if(t.dir==='recv'){state.gone=(state.gone||[]).filter(g=>g!==t.gid).concat(t.gid).slice(-300)}}
@@ -770,8 +771,8 @@ function takePkg(arr,quiet){
   if(!got.length){if(!quiet)toast('受け取れるチケットがありませんでした');return false}
   const mine=got.some(x=>x[0].dir==='sent'),nw=got.filter(x=>x[1]).map(x=>x[0]);
   if(mine&&!nw.length){if(!quiet)toast('これはこのスマホで作ったチケットです');return false}
-  /* a phone that has never made a ticket becomes the partner's copy: tickets to use, nothing else */
-  if(!state.tickets.some(x=>x.dir==='sent'))state.lock=true;
+  /* a phone that receives tickets made somewhere else is the partner's copy: tickets to use, nothing else */
+  lockIfPartner();
   state.role='receiver';state.filter='live';ask=null;stick=(nw[0]||got[0][0]).id;save();
   const f=got[0][0];
   if(nw.length)toast((f.from?f.from+'さんから':'')+(nw.length===1?'「'+nice(nw[0])+'」':nw.length+'枚のチケット')+'が届きました！');
@@ -783,6 +784,8 @@ function takeLink(){
   const src=q?'?p='+q:h?h[0]:'';if(!src)return;
   /* the home-screen app opens with the same package every time: say nothing unless something new arrived */
   const nw=takePkg(readPkg(src),!!q&&standalone());
+  /* opening the app always starts on the cover; a message says when new tickets arrived */
+  stick=null;idx=0;
   if(nw&&state.lock&&!standalone())setTimeout(()=>openHow(),1600)}
 $('rcv').addEventListener('submit',e=>{e.preventDefault();const v=$('rcv-in').value;if(!v.trim())return;if(takePkg(readPkg(v))){$('rcv-in').value='';drawer(false);idx=0}build()});
 /* home-screen guide */
@@ -797,7 +800,10 @@ $('hw-inst').onclick=()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.fi
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1')&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('hashchange',()=>{takeLink();build()});
-function start(d){state=load(d);takeLink();build()}
+/* tickets this phone did not make itself mean it belongs to the partner, even if a ticket was once made on it */
+function lockIfPartner(){const mine=new Set(state.tickets.filter(x=>x.dir==='sent').map(x=>x.gid));
+  if(state.tickets.some(x=>x.dir==='recv'&&!mine.has(x.gid))){state.lock=true;state.role='receiver'}}
+function start(d){state=load(d);if(!state.lock){lockIfPartner();if(state.lock)save()}takeLink();build()}
 window.claude?.hot?.snapshot?.(()=>state);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
