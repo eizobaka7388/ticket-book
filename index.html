@@ -727,7 +727,8 @@ const DAY=/^\d{4}-\d{2}-\d{2}$/;
 const pack=t=>({g:t.gid,t:t.title,n:t.note,i:t.icon,c:t.color,e:t.expires,f:t.from||'',o:t.no||t.id,to:t.to||''});
 const pkgURL=ts=>base()+'?p='+enc(ts.map(pack));
 function sendMsg(ts){const t=ts[0],from=t.from?t.from+'から':'';
-  return from+(ts.length===1?'チケットが届いたよ！\n「'+nice(t)+'」':'チケットが'+ts.length+'枚届いたよ！\n'+ts.map(x=>'・「'+nice(x)+'」').join('\n'))+'\n'+pkgURL(ts)}
+  /* no ticket names in the message: what the tickets are stays a surprise until the link is opened */
+  return from+(ts.length===1?'チケットが届いたよ！':'チケットが'+ts.length+'枚届いたよ！')+'\n'+pkgURL(ts)}
 const role=()=>state.lock?'receiver':state.role;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 /* a ticket the partner threw away must not come back when the package link is opened again */
