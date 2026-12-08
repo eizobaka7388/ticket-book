@@ -535,7 +535,8 @@ function coverHTML(){
 function build(){
   const r=state.role;
   list=r==='receiver'?state.tickets.filter(t=>t.dir==='recv'):state.tickets.filter(t=>t.dir==='sent'&&(t.id===stick||(state.filter==='live'?live(t):!live(t))));
-  list.sort((a,b)=>r==='receiver'?(live(b)-live(a))||a.expires.localeCompare(b.expires):state.filter==='live'?a.expires.localeCompare(b.expires):b.id-a.id);
+  /* in the order they were given: the first one is at the front */
+  list.sort((a,b)=>a.id-b.id);
   let html=coverHTML()+list.map(t=>pageHTML(t)).join('');
   if(!list.length)html+='<section class="page empty"><div class="face"><div class="holes">'+HOLES+'</div><div class="card">'+(state.filter==='live'?(r==='giver'?'まだチケットがありません。<br>メニューの「＋ チケットを作る」からどうぞ。':'まだチケットが届いていません。<br>LINEで届いたリンクを開くと、ここに入ります。'):'使用済み・期限切れのチケットはまだありません。')+'</div></div><div class="back"></div></section>';
   $('pages').innerHTML=html;
@@ -706,10 +707,10 @@ function closeSend(){$('sendov').classList.remove('on')}
 $('sd-close').onclick=closeSend;$('sd-line').addEventListener('click',()=>setTimeout(closeSend,300));
 $('sendov').addEventListener('click',e=>{if(e.target===$('sendov'))closeSend()});
 /* picker: choose several of my live tickets to send in one link */
-function openPick(pre){const ts=state.tickets.filter(x=>x.dir==='sent'&&live(x)).sort((a,b)=>b.id-a.id),on=new Set((pre||[]).map(x=>x.id));
+function openPick(pre){const ts=state.tickets.filter(x=>x.dir==='sent'&&live(x)).sort((a,b)=>a.id-b.id),on=new Set((pre||[]).map(x=>x.id));
   $('pk-list').innerHTML=ts.map(t=>'<label style="--c:'+esc(cval(t.color))+'"><input type="checkbox" value="'+t.id+'"'+(on.has(t.id)?' checked':'')+'><i></i><span>'+esc(nice(t))+'<small>'+(t.to?esc(t.to)+'さんへ・':'')+'期限 '+esc(jp(t.expires))+'</small></span></label>').join('')||'<p>送れるチケットがありません</p>';
   pickCount();closeSend();$('pickov').classList.add('on')}
-function picked(){return [...$('pk-list').querySelectorAll('input:checked')].map(i=>find(i.value)).filter(Boolean)}
+function picked(){return [...$('pk-list').querySelectorAll('input:checked')].map(i=>find(i.value)).filter(Boolean).sort((a,b)=>a.id-b.id)}
 function pickCount(){const n=picked().length;$('pk-go').disabled=!n||n>10;$('pk-go').textContent=n>10?'10枚までにしてください':n?n+'枚を送る':'選んだチケットを送る'}
 $('pk-list').addEventListener('change',pickCount);
 $('pk-go').onclick=()=>{const ts=picked();if(!ts.length||ts.length>10)return;$('pickov').classList.remove('on');openSend(ts)};
